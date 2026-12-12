@@ -1,5 +1,7 @@
 package com.spirit.Citizen.config;
 
+import org.springframework.http.HttpMethod;
+
 import com.spirit.Citizen.model.UserRole;
 import com.spirit.Citizen.services.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +36,8 @@ public class WebSecurityConfiguration {
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/", "/home", "/public/**").permitAll()
+                        // Photos des signalements, comme les liens publics de Google Cloud
+                        .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/admin/**").hasAuthority(UserRole.ADMIN.name())
                         .requestMatchers("/api/user/**").hasAuthority(UserRole.USER.name())
