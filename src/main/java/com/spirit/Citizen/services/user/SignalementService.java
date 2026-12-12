@@ -5,6 +5,7 @@ import com.spirit.Citizen.model.*;
 import com.spirit.Citizen.repository.PreuveRepository;
 import com.spirit.Citizen.repository.SignalementRepository;
 import com.spirit.Citizen.repository.UserRepository;
+import com.spirit.Citizen.services.storage.FileStorage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,7 +35,7 @@ public class SignalementService {
     @Autowired
     private PreuveRepository preuveRepository;
     @Autowired
-    private GoogleCloudStorageService googleCloudStorageService;
+    private FileStorage fileStorage;
     @Autowired
     private EmailService emailService;
     @Autowired
@@ -100,7 +101,7 @@ public class SignalementService {
     }
     private String uploaderPreuve(MultipartFile fichier) {
         try {
-            return googleCloudStorageService.uploadFile(fichier);
+            return fileStorage.store(fichier);
         } catch (IOException e) {
             throw new RuntimeException("Erreur lors de l'upload du fichier : " + fichier.getOriginalFilename(), e);
         }

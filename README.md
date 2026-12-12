@@ -20,7 +20,7 @@ L'application mobile (React Native / Expo) qui consomme cette API : **[MMR-Citiz
 
 - **Authentification** : inscription, connexion et jeton JWT ; mots de passe hachés avec BCrypt.
 - **Deux rôles** : `USER` (citoyen) et `ADMIN` (agent de la mairie), avec des routes séparées.
-- **Signalements** : catégorie, description, position GPS et photos (stockées sur Google Cloud Storage). Un signalement identique (même catégorie et même type, à moins de 100 mètres, le même jour) est regroupé avec l'existant au lieu d'être dupliqué.
+- **Signalements** : catégorie, description, position GPS et photos (stockées sur Google Cloud Storage, ou sur le disque en local). Un signalement identique (même catégorie et même type, à moins de 100 mètres, le même jour) est regroupé avec l'existant au lieu d'être dupliqué.
 - **Demandes administratives** : envoi de pièces justificatives, puis approbation ou rejet par la mairie.
 - **Suivi** : statuts `RECU` → `EN_TRAITEMENT` → `TRAITEE`, avec notifications dans l'app et e-mails à chaque étape.
 - **Tableau de bord** : statistiques globales et par mois pour la mairie.
@@ -72,7 +72,8 @@ Toutes les valeurs sensibles sont lues dans des **variables d'environnement**, j
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | non | Compte administrateur créé au premier démarrage |
 | `EMAIL_USERNAME`, `EMAIL_PASSWORD` | pour les e-mails | Compte SMTP (pour Gmail, un mot de passe d'application) |
 | `EMAIL_HOST`, `EMAIL_PORT` | non | Par défaut `smtp.gmail.com` et `587` |
-| `GCP_PROJECT_ID`, `GCP_BUCKET_NAME`, `GCP_CREDENTIALS_BASE64` | oui | Stockage des photos sur Google Cloud Storage |
+| `GCP_PROJECT_ID`, `GCP_BUCKET_NAME`, `GCP_CREDENTIALS_BASE64` | non | Stockage des photos sur Google Cloud Storage. Sans ces variables, les photos sont enregistrées en local et servies sous `/uploads/` |
+| `LOCAL_STORAGE_DIR` | non | Dossier du stockage local, par défaut `uploads` |
 
 ```bash
 export JWT_SECRET="$(openssl rand -base64 64)"
@@ -87,7 +88,7 @@ mvn spring-boot:run          # API sur http://localhost:2030
 mvn verify
 ```
 
-Les tests tournent sur une base H2 en mémoire avec des valeurs factices : ni MySQL, ni Google Cloud, ni serveur mail ne sont nécessaires. La même commande est lancée par la CI sur chaque pull request.
+Les tests tournent sur une base H2 en mémoire avec le stockage local : ni MySQL, ni Google Cloud, ni serveur mail ne sont nécessaires. La même commande est lancée par la CI sur chaque pull request.
 
 ## Auteurs
 

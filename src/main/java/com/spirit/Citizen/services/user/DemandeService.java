@@ -5,6 +5,7 @@ import com.spirit.Citizen.model.*;
 import com.spirit.Citizen.repository.DemandeRepository;
 import com.spirit.Citizen.repository.PreuveRepository;
 import com.spirit.Citizen.repository.UserRepository;
+import com.spirit.Citizen.services.storage.FileStorage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,7 +35,7 @@ public class DemandeService {
     @Autowired
     private UserService userService;
     @Autowired
-    private GoogleCloudStorageService googleCloudStorageService;
+    private FileStorage fileStorage;
 
     public Demande faireDemande(Demande demande, Long userId, List<MultipartFile> fichiersPreuves) {
         // Trouver l'utilisateur par son ID
@@ -53,7 +54,7 @@ public class DemandeService {
         List<Preuve> preuves = new ArrayList<>();
         for (MultipartFile fichier : fichiersPreuves) {
             try {
-                String lienFichier = googleCloudStorageService.uploadFile(fichier);
+                String lienFichier = fileStorage.store(fichier);
 
                 Preuve preuve = new Preuve();
                 preuve.setCheminPhoto(lienFichier);
